@@ -153,7 +153,7 @@ with readout_tab:
         ax.spines[side].set_color(GRAY)
     for label in ax.get_yticklabels():
         label.set_color(GRAY)
-    st.pyplot(fig, transparent=True)
+    st.pyplot(fig)
 
     st.subheader("Segments (exploratory)")
     cat_cols = [c for c in cols if c != arm_col and df[c].nunique() <= 12]

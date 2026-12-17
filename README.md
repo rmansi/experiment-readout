@@ -6,7 +6,9 @@ experiments: a 64,000-customer e-mail test and a 14-million-user ad campaign.
 [![CI](https://github.com/rmansi/experiment-readout/actions/workflows/ci.yml/badge.svg)](https://github.com/rmansi/experiment-readout/actions/workflows/ci.yml)
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://experiment-readout.streamlit.app/)
 
-**Live demo:** [experiment-readout.streamlit.app](https://experiment-readout.streamlit.app/)
+**Live demo:** [experiment-readout.streamlit.app](https://experiment-readout.streamlit.app/) (the app sleeps when unused, so the first visit can take a minute)
+
+![The readout app: pick arms and metrics, get the validity check, the decision, lift with confidence intervals, segment effects, and a power calculator](docs/app-demo.gif)
 
 ## Findings
 
@@ -66,7 +68,6 @@ print(to_markdown(readout))
 Hillstrom example: validity checks, the decision, lift chart, segment explorer, and a power calculator for
 planning the next test.
 
-![readout app: validity check and decision](docs/app_readout.png)
 
 ## Reproduce
 
