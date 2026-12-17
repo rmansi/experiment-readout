@@ -134,29 +134,70 @@ with readout_tab:
     )
 
     base = r.results[r.results.method.isin(["welch_t", "two_prop_z"])]
-    fig, ax = plt.subplots(figsize=(8, 0.5 + 0.45 * len(base)), dpi=120)
+    fig, ax = plt.subplots(figsize=(8, 0.6 + 0.4 * len(base)), dpi=120)
+    fig.patch.set_alpha(0)
+    ax.set_facecolor("none")
     y = np.arange(len(base))[::-1]
     for yi, row in zip(y, base.itertuples()):
         color = ARM_COLORS[treatments.index(row.treatment) % 3]
         ax.plot([row.rel_ci_low, row.rel_ci_high], [yi, yi], color=color, lw=2)
         ax.plot([row.rel_diff], [yi], "o", color=color, ms=7, mec="white", mew=2)
     ax.axvline(0, color=GRAY, lw=1, ls="--")
-    ax.set_yticks(y, [f"{m}: {t}" for t, m in zip(base.treatment, base.metric)], fontsize=8)
+    ax.set_yticks(y, [f"{m}: {t}" for t, m in zip(base.treatment, base.metric)], fontsize=7)
     ax.xaxis.set_major_formatter(plt.matplotlib.ticker.PercentFormatter(1.0, decimals=0))
-    ax.set_xlabel("relative lift vs control (95% CI)", fontsize=8)
-    for s in ["top", "right"]:
-        ax.spines[s].set_visible(False)
-    st.pyplot(fig)
+    ax.set_xlabel("relative lift vs control (95% CI)", fontsize=7, color=GRAY)
+    ax.tick_params(colors=GRAY, labelsize=7)
+    for side in ["top", "right"]:
+        ax.spines[side].set_visible(False)
+    for side in ["left", "bottom"]:
+        ax.spines[side].set_color(GRAY)
+    for label in ax.get_yticklabels():
+        label.set_color(GRAY)
+    st.pyplot(fig, transparent=True)
 
     st.subheader("Segments (exploratory)")
     cat_cols = [c for c in cols if c != arm_col and df[c].nunique() <= 12]
+    # text columns first: they are the natural segments (channel, region, plan)
+    cat_cols.sort(key=lambda c: pd.api.types.is_numeric_dtype(df[c]))
     if cat_cols:
         s1, s2 = st.columns(2)
         seg_col = s1.selectbox("Segment by", cat_cols)
         seg_t = s2.selectbox("Treatment", treatments)
         seg, het = segment_effects(df, seg_col, primary, arm_col, control, seg_t)
         st.caption(f"Benjamini-Hochberg q-values. Cochran's Q for differing effects: p = {het['p_value']:.2g}")
-        st.dataframe(seg, use_container_width=True)
+        if not seg.empty:
+            seg = seg[
+                [
+                    "segment",
+                    "n_control",
+                    "n_treatment",
+                    "control_mean",
+                    "treatment_mean",
+                    "abs_diff",
+                    "ci_low",
+                    "ci_high",
+                    "rel_diff",
+                    "p_value",
+                    "q_value",
+                    "significant_fdr",
+                ]
+            ]
+            st.dataframe(
+                seg.style.format(
+                    {
+                        "control_mean": "{:.4f}",
+                        "treatment_mean": "{:.4f}",
+                        "abs_diff": "{:+.4f}",
+                        "ci_low": "{:+.4f}",
+                        "ci_high": "{:+.4f}",
+                        "rel_diff": "{:+.1%}",
+                        "p_value": "{:.2g}",
+                        "q_value": "{:.2g}",
+                    }
+                ),
+                use_container_width=True,
+                hide_index=True,
+            )
 
 with power_tab:
     kind = st.radio("Metric type", ["Conversion rate", "Continuous (mean)"], horizontal=True)

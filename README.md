@@ -63,6 +63,8 @@ print(to_markdown(readout))
 Hillstrom example: validity checks, the decision, lift chart, segment explorer, and a power calculator for
 planning the next test.
 
+![readout app: validity check and decision](docs/app_readout.png)
+
 ## Reproduce
 
 ```bash
