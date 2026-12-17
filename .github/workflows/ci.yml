@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[dev,analysis,app]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  validation:
+    # Re-run the real-data A/A and power checks so the numbers in
+    # reports/validation.md stay reproducible.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[analysis]"
+      - name: Download Hillstrom data
+        run: python -c "import urllib.request, pathlib; pathlib.Path('data').mkdir(); urllib.request.urlretrieve('https://hillstorm1.s3.us-east-2.amazonaws.com/hillstorm_no_indices.csv.gz', 'data/hillstrom.csv.gz')"
+      - run: python validation/run_validation.py
+      - run: git diff --exit-code reports/validation.md
