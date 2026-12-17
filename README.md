@@ -4,6 +4,9 @@ Statistics for reading out online A/B tests, validated on real data and applied 
 experiments: a 64,000-customer e-mail test and a 14-million-user ad campaign.
 
 [![CI](https://github.com/rmansi/experiment-readout/actions/workflows/ci.yml/badge.svg)](https://github.com/rmansi/experiment-readout/actions/workflows/ci.yml)
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://experiment-readout.streamlit.app/)
+
+**Live demo:** [experiment-readout.streamlit.app](https://experiment-readout.streamlit.app/)
 
 ## Findings
 
@@ -59,7 +62,7 @@ print(to_markdown(readout))
 
 ## Readout app
 
-`streamlit run app/streamlit_app.py` opens a readout for an uploaded CSV (one row per randomization unit) or the
+[Try it live](https://experiment-readout.streamlit.app/), or run `streamlit run app/streamlit_app.py`. It opens a readout for an uploaded CSV (one row per randomization unit) or the
 Hillstrom example: validity checks, the decision, lift chart, segment explorer, and a power calculator for
 planning the next test.
 
